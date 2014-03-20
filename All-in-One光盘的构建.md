@@ -8,10 +8,12 @@
 ##### 1.2 安装编译依赖
     $ yum install libtool $(grep ^BuildRequires: anaconda.spec.in | awk '{print $2}')
 或者
+
     $ yum install libtool audit-libs-devel bzip2-devel device-mapper-devel e2fsprogs-devel elfutils-devel gtk2-devel intltool isomd5sum-devel libarchive-devel libX11-devel libXt-devel libXxf86misc-devel libblkid-devel libcurl-devel libnl-devel libselinux-devel libsepol-devel newt-devel pango-devel pykickstart python-devel rpm-devel slang-devel xmlto zlib-devel NetworkManager-devel NetworkManager-glib-devel dbus-devel system-config-keyboard iscsi-initiator-utils-devel s390utils-devel transifex-client
 
 ##### 1.3 预编译
 在anaconda源码顶层目录
+
     $ ./autogen.sh
     $ ./configure
 
