@@ -19,11 +19,12 @@
 
 ##### 1.4  安装配置Transifex
     # yum install transifex-client
-    （在https://fedora.transifex.com 建立帐号，在下面的tx init命令执行过程中，填入在transifex的帐号）
+（在https://fedora.transifex.com上建立帐号，在下面的tx init命令执行过程中，填入在transifex的帐号）
+
     $ tx init /tmp
     $ make po-pull
 
 ##### 1.5 编译
     $ make dist
     $ rpmbuild -tb anaconda-*.tar.bz
-    （anaconda-*.tar.bz对应anaconda实际的版本号，如anaconda-13.21.215.tar.bz2）
+_（anaconda-*.tar.bz对应anaconda实际的版本号，如anaconda-13.21.215.tar.bz2）_
