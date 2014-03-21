@@ -71,33 +71,33 @@ yum软件源的优先级可以通过priorities插件来实现：
 
     [local-centos-base]
     name=Local CentOS Base
-    baseurl=file:///data/mirrors/CentOS/6.5/os/x86_64/
+    baseurl=http://192.168.3.239/mirrors/CentOS/6.5/os/x86_64/
     gpgcheck=1
     gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-CentOS-6
     
     [local-centos-update]
     name=Local CentOS Updates
-    baseurl=file:///data/mirrors/CentOS/6.5/updates/x86_64/
+    baseurl=http://192.168.3.239/mirrors/CentOS/6.5/updates/x86_64/
     gpgcheck=1
     gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-CentOS-6
 
     [local-epel]
     name=Locale epel
-    baseurl=file:///data/mirrors/epel/6/x86_64/
+    baseurl=http://192.168.3.239/mirrors/epel/6/x86_64/
     enabled=1
     gpgcheck=1
     gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-EPEL-6
 
     [local-gluster]
     name=Locale Glusterfs Repo
-    baseurl=file:///data/mirrors/gluster/3.4.0/CentOS/epel-6Server/x86_64/
+    baseurl=http://192.168.3.239/mirrors/gluster/3.4.0/CentOS/epel-6Server/x86_64/
     enable=1
     gpgcheck=1
     priority=98
 
     [local-ovirt]
     name=Local oVirt Repo
-    baseurl=file:///data/mirrors/oVirt/3.3.4/rpm/EL/6/
+    baseurl=http://192.168.3.239/mirrors/oVirt/3.3.4/rpm/EL/6/
     enable=1
     gpgcheck=0
     priority=98
