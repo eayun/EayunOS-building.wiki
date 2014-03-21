@@ -127,3 +127,29 @@ yumdownloader是用来下载RPM软件包的，会自动读取系统的yum repo�
     # rm -rf /var/lib/rpm; mv /var/lib/rpm{.bak,}
 
 **_这个方法比较ugly，继续尝试其他方案_**
+
+##### 2.4 为ISO生成repodata
+    $ cd iso_dir
+    $ createrepo -g ../comps/comps-ovirt.xml .
+
+#### 3. 执行buildinstall生成光盘其他内容
+做成一张系统安装光盘，除了上述软件包目录以外，还需要一些额外的信息，如isolinux、内核和initrd等，这些都是通过anaconda-runtime目录下的buildinstall脚本生成的。
+buildinstall用法：
+
+    buildinstall --version <version> --brand <brand> --product <product> --release <comment> --final [--output outputdir] [--discs <discstring>] <root>
+
+前面的选项根据实际情况制定，后面的root部分实际上指的是构建光盘所需要的RPM软件包对应的repo目录，而且可以写多个，如：
+    $ buildinstall --version 4.0 --brand eayunos --product eayunOS --release 1 --final --output iso_dir iso_dir
+
+在实例中--output的目录和软件包所在目录为同一个目录，好处是buildinstall执行成功之后，该目录就是一个完整ISO镜像需要的全部内容，可以直接使用mkisofs生成镜像。
+
+#### 4. 生成ISO镜像
+使用mkisofs命令生成镜像，该命令有一些固定选项，下面给出实例，对于需要调整的参数，请参阅命令手册页：
+
+    $ mkisofs -q -r -R -J -T -no-emul-boot -boot-load-size 4 \
+              -b isolinux/isolinux.bin -boot-info-table \
+              -V $PRODUCT_NAME -A "$PRODUCT_NAME $DATESTRING $ARCH DVD" \
+              -publisher "$PUBLISHER"  -p "$PUBLISHER" \
+              -o $PRODUCT_NAME-$DATESTRING-$ARCH-DVD.iso ./$ISO_DATA_PATH
+
+上述示例中，使用了不少shell变量，这些变量需要根据实际情况修改。
