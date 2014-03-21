@@ -19,7 +19,7 @@
 
 ##### 1.4  安装配置Transifex
     # yum install transifex-client
-（在[https://fedora.transifex.com]上建立帐号，在下面的tx init命令执行过程中，填入在transifex的帐号）
+（在 https://fedora.transifex.com 上建立帐号，在下面的tx init命令执行过程中，填入在transifex的帐号）
 
     $ tx init /tmp
     $ make po-pull
@@ -51,9 +51,12 @@ _（~/rpmbuild/RPMS/anaconda-*.rpm是生成的rpm包的路仅，在centos 6上�
 软件源来源于CentOS官方源、EPEL软件源、oVirt软件源（stable）、glusterfs软件源（stable）以及我们自己制作的RPM软件包。
 
 其中前面4个在内网中有镜像，地址如下：
-[http://192.168.3.239/mirrors]
+
+http://192.168.3.239/mirrors
+
 我们自己的RPM软件包的地址：
-[http://192.168.3.159/eayunVirt/rpms/oVirt/6]
+
+http://192.168.3.159/eayunVirt/rpms/oVirt/6
 
 由于几个软件源在RPM包上有重合，所以需要为软件源设置优先级。
 
@@ -65,6 +68,7 @@ yum软件源的优先级可以通过priorities插件来实现：
     默认所有软件源的优先级均为99（即最低级），数值越小，优先级越高
 
 下面是一份配置实例：
+
     [local-centos-base]
     name=Local CentOS Base
     baseurl=file:///data/mirrors/CentOS/6.5/os/x86_64/
@@ -121,4 +125,5 @@ yumdownloader是用来下载RPM软件包的，会自动读取系统的yum repo�
     # yum clean metadata; yum makecache
 * 调用yumdownloader命令，下载所有软件包（包括依赖）。然后还原系统的rpmdb
     # rm -rf /var/lib/rpm; mv /var/lib/rpm{.bak,}
+
 **_这个方法比较ugly，继续尝试其他方案_**
