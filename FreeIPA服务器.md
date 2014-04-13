@@ -1,9 +1,9 @@
 ### FreeIPA服务器基本情况
-** 地址 ** ：        192.168.3.200
+**地址** ：        192.168.3.200
 
-** REALM ** :        ZHAOCHAO.EAYUNOS.EAYUN.COM
+**REALM** :        ZHAOCHAO.EAYUNOS.EAYUN.COM
 
-** 可用用户 ** ：    eanyunos（密码：1qaz2wsx）
+**可用用户** ：    eanyunos（密码：1qaz2wsx）
 
 ### 使用FreeIPA服务器
 
