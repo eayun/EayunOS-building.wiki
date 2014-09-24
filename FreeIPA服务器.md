@@ -3,7 +3,7 @@
 
 **REALM** :        ZHAOCHAO.EAYUNOS.EAYUN.COM
 
-**可用用户** ：    eanyunos（密码：1qaz2wsx）
+**可用用户** ：    eayunos（密码：1qaz2wsx）
 
 ### 使用FreeIPA服务器
 
