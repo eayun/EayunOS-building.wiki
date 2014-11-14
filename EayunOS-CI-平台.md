@@ -23,4 +23,5 @@
         ```
 
     * 上游补丁：
+
         http://createrepo.baseurl.org/gitweb?p=createrepo.git;a=commitdiff;h=b8904f59773a478aedd416963ec451c678a6bb72
