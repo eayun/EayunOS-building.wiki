@@ -5,4 +5,5 @@ Welcome to the EayunOS-building wiki!
 
 ## 辅助资源
 * [[FreeIPA服务器]]
+* [[FreeIPA Server]](Enlish)
 * [[EayunOS CI 平台]]
