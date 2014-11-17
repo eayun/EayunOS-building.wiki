@@ -7,3 +7,4 @@ Welcome to the EayunOS-building wiki!
 * [[FreeIPA服务器]]
 * [[FreeIPA Server]](English)
 * [[EayunOS CI 平台]]
+* [[EayunOS CI Platform]](English)
