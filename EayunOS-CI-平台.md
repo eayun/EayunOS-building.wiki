@@ -173,3 +173,7 @@ EayunOS CI 平台主要由 FreeIPA 、Koji 、 Jenkins 组成。搭建此平台�
     * 上游补丁：
 
         http://createrepo.baseurl.org/gitweb?p=createrepo.git;a=commitdiff;h=b8904f59773a478aedd416963ec451c678a6bb72
+
+2. jenkins 时区问题
+
+    除了覆盖 /etc/localtime 之外，仍然需要确保 /etc/sysconfig/clock 中 ZONE 的值，看起来后者优先。

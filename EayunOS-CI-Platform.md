@@ -173,3 +173,7 @@ These three parts are almost working by now, but their configurations may be cha
     * patch from upstream:
 
         http://createrepo.baseurl.org/gitweb?p=createrepo.git;a=commitdiff;h=b8904f59773a478aedd416963ec451c678a6bb72
+
+2. jenkins timezone
+
+    The variable "ZONE" in /etc/sysconfig/clock should be correct, its value will override /etc/localtime.
