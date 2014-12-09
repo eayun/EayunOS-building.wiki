@@ -146,6 +146,41 @@ EayunOS CI 平台主要由 FreeIPA 、Koji 、 Jenkins 组成。搭建此平台�
 
         在 Jenkins Web 界面直接使用 FreeIPA 用户名和密码登录即可。
 
+#### Koji
+##### Koji 基本使用
+1. 查询 Koji 配置：
+
+    查询 Koji 中 tag 、 target 、 package 等信息时，可以直接访问 Web 界面。获取 Kerberos ticket 之后，也可以使用 koji 命令行，如：
+ 
+    ```
+    $ koji list-targets
+    $ koji list-tags
+    $ koji list-pkgs --tag EayunOS-4-1
+    ...
+    ```
+
+2. 测试构建软件包：
+
+    要在 Koji 中构建软件包，该软件包应已经添加到相应的 tag 中去才可以。为了避免无谓的工作，`koji build` 提供了 `--scratch` 模式来进行测试。在 `--scratch` 模式下，可以直接对 src.rpm 以及 SCM 源进行构建，而不会干扰 Koji 正常的工作流程。`--scratch` 模式示例如下：
+
+    ```
+    $ koji build --scratch EayunOS-4-1 'git+https://github.com/eayun/EayunOS-building.git?packaging/ovirt-hosted-engine-setup#HEAD'
+    ```
+
+3. 提交软件包构建任务
+
+    当测试构建成功之后，可以将软件包加入到指定的 tag 中（该操作需要 Koji 管理员用户完成）：
+
+    ```
+    $ koji add-pkg EayunOS-4-1 ovirt-hosted-engine-setup
+    ```
+
+    然后提交构建任务：
+
+    ```
+    $ koji build EayunOS-4-1 'git+https://github.com/eayun/EayunOS-building.git?packaging/ovirt-hosted-engine-setup#HEAD'
+    ```
+
 ### 平台部署过程中遇到的问题
 
 #### Koji
