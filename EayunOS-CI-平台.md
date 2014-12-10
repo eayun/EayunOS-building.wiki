@@ -256,6 +256,48 @@ EayunOS CI 平台主要由 FreeIPA 、Koji 、 Jenkins 组成。搭建此平台�
 
     测试构建成功之后，就可以将软件包名称加入到特定的 tag 之中，然后提交正式构建的任务。
 
+#### 使用 Kerberos keytab
+EayunOS CI 平台中账户相关的工作都有 FreeIPA 完成，手工完成的工作，可以通过 `kinit` 命令获取 ticket 并不会产生问题，但是一旦需要通过 Jenkins 自动化完成一些任务（比如，koji 构建软件包等）时，如何自动获取 Kerberos ticket 就需要通过 keytab 来完成了。
+
+1. 获取 Kerberos keytab
+
+    需要用的命令是 `ipa-getkeytab`，该命令由 `freeipa-client` 软件包提供，使用方法如下：
+
+    ```
+    # yum install freeipa-client
+    $ ipa-getkeytab -s ipa-server.zhaochao.eayunos.eayun.com -p <your_freeipa_account>@ZHAOCHAO.EAYUNOS.EAYUN.COM -k /etc/krb5.keytab
+    ```
+
+    `ipa-getkeytab` 命令的参数说明如下：
+
+    * `-s` 指定 FreeIPA 服务器的地址
+    * `-p' 指定自己的 FreeIPA 账户
+    * `-k` 指定 keytab 文件的绝对路径
+
+    获取 keytab 时会要求输入自己的密码。
+
+2. 使用 Kerberos keytab
+
+    如果按照上面的示例使用默认的 keytab 文件（即 /etc/krb5.keytab），则下次需要获取 Kerberos ticket，可以直接执行：
+
+    ```
+    $ kinit -k <your_freeipa_account>
+    ```
+
+    此时不会要求输入密码，自动获取 Kerberos ticket。
+
+    如果导出时没有使用默认的 keytab 文件，则执行 `kinit` 命令时需要指定 keytab 文件的绝对路径，如
+
+    ```
+    $ kinit -kt $HOME/my.keytab <your_freeipa_account>
+    ```
+
+3. keytab 对 FreeIPA 账户密码登录的影响
+
+    keytab 是 Kerberos 系统另外一种认证的方式，提供了非交互式认证的可能，但是由于 Kerberos 系统对于用户认证信息设置了 KVNO 的属性（类似版本号），即每次更改用户密码或者导出 keytab 时都会更新 KVNO 数值，当数据发生变化时，原有的密码或者 keytab 将无法通过 Kerberos 认证。导致的情况是：生成 keytab 文件之后，如果从 FreeIPA Web 界面以密码方式登录会发现无法成功登录；同样如果在 FreeIPA 界面修改了自己的密码，下次使用 keytab 文件获取 Kerberos ticket 也会发生认证失败的情况。
+
+    不过该特性并会影响的使用的使用，由于现在的 Web 服务以及 Web 浏览器基本支持 Kerberos 认证，所以正确配置浏览器之后，如果通过 keytab 获取 Kerberos ticket 之后，访问 FreeIPA 和 Koji 的 Web 界面时，会自动完成登录操作，而不需要使用密码。
+
 ### 平台部署过程中遇到的问题
 
 #### Koji
