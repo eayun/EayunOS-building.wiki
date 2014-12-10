@@ -164,7 +164,7 @@ EayunOS CI 平台主要由 FreeIPA 、Koji 、 Jenkins 组成。搭建此平台�
     要在 Koji 中构建软件包，该软件包应已经添加到相应的 tag 中去才可以。为了避免无谓的工作，`koji build` 提供了 `--scratch` 模式来进行测试。在 `--scratch` 模式下，可以直接对 src.rpm 以及 SCM 源进行构建，而不会干扰 Koji 正常的工作流程。`--scratch` 模式示例如下：
 
     ```
-    $ koji build --scratch EayunOS-4-1 'git+https://github.com/eayun/EayunOS-building.git?packaging/ovirt-hosted-engine-setup#HEAD'
+    $ koji build --scratch EayunOS-4-1 ovirt-node-plugin-hosted-engine-0.2.1-1.eayunos.4.1.src.rpm
     ```
 
 3. 提交软件包构建任务
@@ -178,8 +178,83 @@ EayunOS CI 平台主要由 FreeIPA 、Koji 、 Jenkins 组成。搭建此平台�
     然后提交构建任务：
 
     ```
-    $ koji build EayunOS-4-1 'git+https://github.com/eayun/EayunOS-building.git?packaging/ovirt-hosted-engine-setup#HEAD'
+    $ koji build EayunOS-4-1 ovirt-node-plugin-hosted-engine-0.2.1-1.eayunos.4.1.src.rpm
     ```
+
+##### Koji 与 SCM 代码仓库结合
+直接通过 SCM 代码仓库构建软件包，使得我们的工作流程能够串起来，但是 Koji 中对于如何使用 SCM 代码仓库做出了一些限制：
+
+1. 首先配置 kojid 服务，允许从特定的 SCM 代码仓库构建软件包
+
+    编辑 /etc/kojid/kojid.conf ：
+
+    ```
+    allowed_scms=github.com:/eayun/*:no
+    ```
+
+    如果允许多个 SCM 仓库（地址不同），不同仓库之间使用空格分隔。
+
+    SCM 代码仓库的语法是：
+
+    ```
+    host:repository[:use_common[:source_cmd]]
+    ```
+
+    * `use_common` 表示，如果设置了该部分为 “false” 、“no” 、“off” 、“0” 其中之一，则 koji 从代码仓库克隆代码时不会自动切换到 `common/` 目录。相反如果设置了其他值，则 koji 克隆代码之后会首先切换到 `common/` 目录。
+
+    * `source_cmd` 表示，koji 克隆代码之后，如何生成源代码压缩包，没有设置时使用默认的 `make sources`。使用其他命令时，如果命令由多个部分组成（如，命令和参数等），以逗号 `,` 分隔，如：
+
+        ```
+        allowed_scms=github.com:/eayun/:*:no:fedpkg,sources
+        ```
+
+    多个 SCM 仓库的例子：
+
+    ```
+    allowed_scms=github.com:/eayun/*:no github.com:/ovirt-china/*:no
+    ```
+
+    配置成功之后，需要重启 kojid 服务。
+
+2. 准备 SCM 代码仓库
+
+    上一小节中提过，默认情况下，koji 克隆代码之后，会首先执行 `make sources` 命令生成代码压缩包，已准备生成 src.rpm 。因此需要根据这一原则准备代码仓库（如果在 kojid 配置文件中配置了其他的 `source_cmd` ，则同样需要根据相应的要求准备代码仓库）：
+
+    * SPEC 文件
+
+        构建 RPM 软件包时，需要首先提供 SPEC 文件，该文件在 koji 克隆代码之后，必须存在（不能通过 make sources 生成）；
+
+    * Makefile
+
+        Makefile 里面必须包含一个名称为 `sources` 的目标，执行 `make sources` 命令之后，当前目录下需要生成一个和 SPEC 文件相匹配的源代码压缩包（对应 SPEC 文件的 `Source0` 参数）。
+
+3. 测试通过 SCM 代码仓库构建
+
+    测试构建还是通过前文说明过的 `koji build --scratch` 命令，只是后面直接使用 SCM 代码仓库的地址，如：
+
+    ```
+    koji build --scratch EayunOS-4-1 'git+https://github.com/eayun/EayunOS-building.git?packaging/ovirt-hosted-engine-setup#HEAD'
+    ```
+
+    koji 支持的 SCM 代码仓库的协议包括：
+
+    ```
+    cvs://， cvs+ssh://
+    git://， git+http://， git+https://， git+rsync://， git+ssh://
+    svn://， svn+http://， svn+https://， svn+ssh://
+    ```
+
+    SCM 代码仓库的 URL 地址格式如下：
+
+    ```
+    scheme://[user@]host/path/to/repo?path/to/module#revision_or_tag_identifier
+    ```
+
+    该格式中各部分的含义，可以参数前面的示例进行对应。
+
+4. 正式构建
+
+    测试构建成功之后，就可以将软件包名称加入到特定的 tag 之中，然后提交正式构建的任务。
 
 ### 平台部署过程中遇到的问题
 
