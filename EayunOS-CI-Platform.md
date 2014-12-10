@@ -146,6 +146,121 @@ These three parts are almost working by now, but their configurations may be cha
 
         Use your FreeIPA account and password to login on Jenkins Web interface.
 
+#### Koji
+##### basic usage of koji
+1. Look up informations of Koji
+
+    It's easy to use Koji Web interface to look up tags, targets, packages in Koji. You can also use the `koji` command after gettting your Kerberos credential:
+
+    ```
+    $ koji list-targets
+    $ koji list-tags
+    $ koji list-pkgs --tag EayunOS-4-1
+    ... 
+    ```
+
+2. Build packages for testing
+
+    When building packages in Koji, the pacakge must be add to one specific tag first. But even the package is not known by Koji, you use use `koji build --scratch` to testing whether the package can be built successfully or not.
+
+    ```
+    $ koji build --scratch EayunOS-4-1 ovirt-node-plugin-hosted-engine-0.2.1-1.eayunos.4.1.src.rpm
+    ```
+
+    In order to make a clean Koji history, it's recommended to run scratch jobs first before adding a package to some tags.
+
+3. Build package
+
+    Before buidling a package, first add it to a tag or some tags (This step need to be done by a Koji administrator):
+
+    ```
+    $ koji add-pkg EayunOS-4-1 ovirt-hosted-engine-setup
+    ```
+
+    Then submit a building job:
+
+    ```
+    $ koji build EayunOS-4-1 ovirt-node-plugin-hosted-engine-0.2.1-1.eayunos.4.1.src.rpm
+    ```
+
+##### build package from SCM repos
+Building package in Koji from SCM repo directly, will make it possible to automate our working flow. Koji make some rules to use SCM repos:
+
+1. configure kojid service:
+
+    There's a `allowed_scms` entry in the configuration file of kojid service. This controlls whether we can or cannot build packages from specific SCM repo.
+    
+    Edit `/etc/kojid/kojid.conf` :
+
+    ```
+    allowed_scms=github.com:/eayun/*:no
+    ```
+
+    If you want to build packages from different SCM sites, each SCM url pattern should be seperated by a space.
+
+    The syntax of SCM repos URL is:
+
+    ```
+    host:repository[:use_common[:source_cmd]]
+    ```
+
+    * `use_common`, if it's value is set to any of "false", "no", "off" or "0", after koji clone the repo, it won't checkout to a `common/` directory. Otherwise, after cloning, koji will first checkout to the `common/` directory.
+
+    * `source_cmd`, this is a sequence of words to form a command (words should be seperated by a comma), executed after koji cloned the source files, for the building of the source rpm package. If it's not set, the default command `make sources` will be used. e.g.
+
+        ```
+        allowed_scms=github.com:/eayun/:*:no:fedpkg,sources
+        ```
+
+    Example of multiple SCM repo sites:
+
+    ```
+    allowed_scms=github.com:/eayun/*:no github.com:/ovirt-china/*:no
+    ```
+
+    You need to restart the kojid service after the configuration modified.
+
+2. prepare the SCM repo
+
+    You should prepare you SCM repo, based on the rules mentions in the last section: (if you configured kojid to executed a command other than the default `make sources`, you also need prepare for it based what you want kojid to execute):
+
+    * SPEC file
+
+        SPEC file is used to build src.rpm and rpm packages. After kojid clone the SCM repo, the SPEC file must be under the directory immediately (it cannot be produced by `make sources` command);
+
+    * Makefile
+
+        There must at least a `sources` target in this Makefile, and when `make sources` executed, a tarball file should be produced under the directory (this filename must exactley matches the value of the `Source0` entry in the SPEC file).
+
+3. testing the SCM repo
+
+    Use `koji build --scratch` to testing the SCM repo, for example:
+
+    ```
+    koji build --scratch EayunOS-4-1 'git+https://github.com/eayun/EayunOS-building.git?packaging/ovirt-hosted-engine-setup#HEAD'
+    ```
+
+    The syntax of the SCM repo URL is:
+
+    ```
+    scheme://[user@]host/path/to/repo?path/to/module#revision_or_tag_identifier
+    ```
+
+    and supported schemes are:
+
+    ```
+    cvs://， cvs+ssh://
+    git://， git+http://， git+https://， git+rsync://， git+ssh://
+    svn://， svn+http://， svn+https://， svn+ssh://
+    ```
+
+    You can figure out the meanings of different parts of the SCM repo URL syntax from the example above.
+
+4. submit a build job
+
+    After the testing in the last step succeeded, you can add the package to a tag or some tags and submit a build job.
+
+
 ### Known Issues during the deployment of EayunOS CI platform:
 
 #### Koji
