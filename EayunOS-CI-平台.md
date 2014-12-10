@@ -294,7 +294,10 @@ EayunOS CI 平台中账户相关的工作都有 FreeIPA 完成，手工完成的
 
 3. keytab 对 FreeIPA 账户密码登录的影响
 
-    keytab 是 Kerberos 系统另外一种认证的方式，提供了非交互式认证的可能，但是由于 Kerberos 系统对于用户认证信息设置了 KVNO 的属性（类似版本号），即每次更改用户密码或者导出 keytab 时都会更新 KVNO 数值，当数据发生变化时，原有的密码或者 keytab 将无法通过 Kerberos 认证。导致的情况是：生成 keytab 文件之后，如果从 FreeIPA Web 界面以密码方式登录会发现无法成功登录；同样如果在 FreeIPA 界面修改了自己的密码，下次使用 keytab 文件获取 Kerberos ticket 也会发生认证失败的情况。
+    keytab 是 Kerberos 系统另外一种认证的方式，提供了非交互式认证的可能，但是由于 Kerberos 系统对于用户认证信息设置了 KVNO 的属性（类似版本号），即每次更改用户密码或者导出 keytab 时都会更新 KVNO 数值，当数据发生变化时，原有的密码或者 keytab 将无法通过 Kerberos 认证。导致的情况是：
+
+    * 生成 keytab 文件之后，如果从 FreeIPA Web 界面以密码方式登录会发现无法成功登录；
+    * 同样如果在 FreeIPA 界面修改了自己的密码，下次使用 keytab 文件获取 Kerberos ticket 也会发生认证失败的情况。
 
     不过该特性并会影响的使用的使用，由于现在的 Web 服务以及 Web 浏览器基本支持 Kerberos 认证，所以正确配置浏览器之后，如果通过 keytab 获取 Kerberos ticket 之后，访问 FreeIPA 和 Koji 的 Web 界面时，会自动完成登录操作，而不需要使用密码。
 
