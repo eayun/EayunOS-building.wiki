@@ -260,6 +260,51 @@ Building package in Koji from SCM repo directly, will make it possible to automa
 
     After the testing in the last step succeeded, you can add the package to a tag or some tags and submit a build job.
 
+#### Use Kerberos keytab
+Use `kinit` to get your Kerberos credential will make no difficulty when everything is down interactively, but when you want to create some automation jobs like Jenkins jobs, a new way of getting Kerberos credential must be introduced: keytab.
+
+1. get your keytab
+
+    All you need is the command `ipa-getkeytab` from the package `freeipa-client`. Its usage is showed below:
+
+    ```
+    # yum install freeipa-client
+    $ ipa-getkeytab -s ipa-server.zhaochao.eayunos.eayun.com -p <your_freeipa_account>@ZHAOCHAO.EAYUNOS.EAYUN.COM -k /etc/krb5.keytab
+    ```
+
+    The arguments:
+
+    * `-s`, where is your FreeIPA server;
+    * `-p`, what is your FreeIPA account;
+    * `-k`, where your keytab will be saved.
+
+    You'll be asked for password when the command above is executed.
+
+2. use keytab file
+
+    If your keytab is saved in the system default location (`/etc/krb5.keytab`), you can get you Kerberos credential by:
+
+    ```
+    $ kinit -k <your_freeipa_account>
+    ```
+
+    This time you won't be asked for a password, and you get your Kerberos credential.
+
+    If your keytab is saved somewhere else, you can specify its location as a argument, like this:
+
+    ```
+    $ kinit -kt $HOME/my.keytab <your_freeipa_account>
+    ```
+
+3. the conflict between password and keytab
+
+    Using keytab is another way to authenticating in Kerberos system. But Kerberos developed a mechanism of KVNO (something like version number). Every time when you change your password or export an keytab file, the KVNO will be updated, then the methods before when the KVNO updated will expire. This means:
+
+    * when you change your password in FreeIPA Web interface, your formal keytab file will no longer valid;
+    * when you export a keytab file, you cannot use the same password to log in on the FreeIPA Web interface.
+
+    Though maybe this feature is confusing, it won't lock out of using keytab file. As modern Web servers and Web browsers are all support Kerberos authentication, so if you get your credential by keytab file, after correctly configuring you web browers, you can log in FreeIPA and Koji Web interfaces.
+
 
 ### Known Issues during the deployment of EayunOS CI platform:
 
