@@ -30,7 +30,7 @@ Pull reqest 方式可以有效解决多人协作时的冲突以及 review 工作
   master
   ```
 
-  其中 master 分支对应 foo/A 仓库的 master 分支，之后你的代码改动就都在 master 分支上。
+  其中 master 分支对应 foo/A 仓库的 master 分支，之后你的代码改动就都在 master 分支上（也可以在其它分支上改动，这里先讨论只在 master 分支上进行改动）。
 
 以下步骤每做一次 commit 执行一遍
 
